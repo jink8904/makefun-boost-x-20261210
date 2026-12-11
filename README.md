@@ -15,11 +15,21 @@ Requires Node.js 22.18 or later. No dependencies and no network access:
 node main.ts
 ```
 
-`main.ts` reads `POSTS.json`, checks that it lists 1-4 unique X post URLs, and prints them.
+`main.ts` reads `POSTS.json`, validates every address, confirms all four
+posts belong to one X account, and prints each post with its status id.
+The program uses only the Node.js standard library and exits with code 0
+when the list is valid.
+
+## How this entry works
+
+Each listed post quotes a different recent post from @makefunai.
+Every quote carries its own play code in its text.
+The same X account liked each original post it answered.
+Keeping the posts public lets the bounty read their engagement at the deadline.
 
 ## Posts
 
 - https://x.com/yanethbal/status/2131392238790095003
 - https://x.com/yanethbal/status/2131392462287769708
-- https://x.com/yanethbal/status/2131392692731203952
+- https://x.com/yanethbal/status/2131398282442371142
 - https://x.com/yanethbal/status/2131392858284576931
