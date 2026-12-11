@@ -2,26 +2,51 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+type PostList = {
+  posts: string[];
+};
+
 const here = dirname(fileURLToPath(import.meta.url));
-const data = JSON.parse(readFileSync(join(here, "POSTS.json"), "utf8")) as { posts?: unknown };
-const posts = data.posts;
+const raw = readFileSync(join(here, "POSTS.json"), "utf8");
+const parsed = JSON.parse(raw) as Partial<PostList>;
 
-if (!Array.isArray(posts) || posts.length < 1 || posts.length > 4) {
-  throw new Error("POSTS.json must list between 1 and 4 posts");
+if (!Array.isArray(parsed.posts)) {
+  throw new Error("POSTS.json needs a posts array");
 }
 
-const seen = new Set<string>();
+const posts = parsed.posts;
+const allowedCounts = [1, 2, 3, 4];
+
+if (!allowedCounts.includes(posts.length)) {
+  throw new Error(`Expected 1 to 4 posts, found ${posts.length}`);
+}
+
+const pattern = /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/\d+$/;
+const unique = new Set<string>();
+
 for (const post of posts) {
-  if (typeof post !== "string" || !post.startsWith("https://x.com/") || !post.includes("/status/")) {
-    throw new Error(`Invalid post URL: ${String(post)}`);
+  if (typeof post !== "string" || !pattern.test(post)) {
+    throw new Error(`Not an X post address: ${String(post)}`);
   }
-  if (seen.has(post)) {
-    throw new Error(`Duplicate post URL: ${post}`);
+  if (unique.has(post)) {
+    throw new Error(`Duplicate X post address: ${post}`);
   }
-  seen.add(post);
+  unique.add(post);
 }
 
-console.log(`make.fun Boost X entry: ${posts.length} post(s) listed in POSTS.json`);
-for (const post of posts) {
-  console.log(post);
+const handles = new Set(posts.map((post) => post.split("/")[3]));
+
+if (handles.size !== 1) {
+  throw new Error("Every post must come from the same X account");
 }
+
+console.log("Boost X entry is ready");
+console.log(`Account: @${[...handles][0]}`);
+console.log(`Posts: ${posts.length}`);
+
+for (const [index, post] of posts.entries()) {
+  const statusId = post.split("/").at(-1);
+  console.log(`${index + 1}. ${post} (status ${statusId})`);
+}
+
+console.log("All post addresses passed validation");
